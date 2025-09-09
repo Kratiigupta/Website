@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Tourist Safety System</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    section {
+      min-height: 100vh;
+      padding: 40px;
+      box-sizing: border-box;
+    }
+
+    /* Landing Page */
+    .landing {
+      background: linear-gradient(to right, #2563eb, #4f46e5);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .landing h1 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+    }
+
+    .landing p {
+      max-width: 600px;
+      margin-bottom: 30px;
+    }
+
+    .landing button {
+      margin: 10px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+      color: white;
+    }
+
+    .green { background: #16a34a; }
+    .green:hover { background: #15803d; }
+
+    .blue { background: #2563eb; }
+    .blue:hover { background: #1e40af; }
+
+    .red { background: #dc2626; }
+    .red:hover { background: #b91c1c; }
+
+    .card {
+      border: 1px solid #ddd;
+      border-radius: 16px;
+      padding: 20px;
+      background: white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      transition: transform .2s;
+    }
+    .card:hover { transform: scale(1.05); }
+
+    .btn {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      cursor: pointer;
+      color: white;
+    }
+
+    .back {
+      margin-top: 20px;
+      text-decoration: underline;
+      color: #2563eb;
+      cursor: pointer;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    const app = document.getElementById("app");
+    let page = "home";
+    let safetyScore = 85;
+    let geoAlert = "No warnings currently";
+    let tracking = false;
+    let panicSent = false;
+    let idGenerated = false;
+
+    function render() {
+      if (page === "home") landingPage();
+      if (page === "id") digitalID();
+      if (page === "tourist") touristDashboard();
+      if (page === "authority") authorityDashboard();
+    }
+
+    function landingPage() {
+      app.innerHTML = `
+        <section class="landing">
+          <h1>Smart Tourist Safety Monitoring & Incident Response System</h1>
+          <p>AI + Blockchain + Geo-fencing powered platform for safer travel experiences.</p>
+          <div>
+            <button class="green" onclick="page='id'; render()">Get Digital ID</button>
+            <button class="blue" onclick="page='tourist'; render()">Tourist Dashboard</button>
+            <button class="red" onclick="page='authority'; render()">Authority Dashboard</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function digitalID() {
+      app.innerHTML = `
+        <section>
+          <h2 style="text-align:center; color:#1d4ed8;">Digital Tourist ID</h2>
+          ${
+            !idGenerated
+              ? `
+              <div class="card" style="max-width:400px; margin:auto;">
+                <input placeholder="Enter Aadhaar/Passport" style="width:100%; padding:8px; margin:8px 0;" />
+                <input placeholder="Enter Trip Itinerary" style="width:100%; padding:8px; margin:8px 0;" />
+                <input placeholder="Emergency Contact" style="width:100%; padding:8px; margin:8px 0;" />
+                <button class="btn green" onclick="idGenerated=true; render()">Generate Digital ID</button>
+              </div>
+            `
+              : `
+              <div style="text-align:center;">
+                <p style="font-size:1.2rem;">✅ Digital ID Generated!</p>
+                <div class="card" style="display:inline-block;">
+                  <p>ID: TOUR123456</p>
+                  <p>Valid until: End of Trip</p>
+                </div>
+              </div>
+            `
+          }
+          <div class="back" onclick="page='home'; render()">⬅ Back to Home</div>
+        </section>
+      `;
+    }
+
+    function touristDashboard() {
+      app.innerHTML = `
+        <section>
+          <h2 style="text-align:center; color:#1d4ed8;">Tourist Dashboard</h2>
+          <div style="display:grid; gap:20px; grid-template-columns: repeat(auto-fit, minmax(250px,1fr)); max-width:1000px; margin:auto;">
+            
+            <div class="card" style="background:#ecfdf5;">
+              <h3>Safety Score</h3>
+              <p style="font-size:1.5rem; color:#15803d;">${safetyScore}/100</p>
+              <button class="btn green" onclick="safetyScore-=5; render()">Simulate Risk</button>
+            </div>
+
+            <div class="card" style="background:#fefce8;">
+              <h3>Geo-Fencing Alerts</h3>
+              <p>${geoAlert}</p>
+              <button class="btn" style="background:#ca8a04;" onclick="geoAlert='⚠ Entered restricted zone!'; render()">Trigger Alert</button>
+            </div>
+
+            <div class="card" style="background:#fef2f2; text-align:center;">
+              <h3>Panic Button</h3>
+              <button class="btn red" onclick="triggerPanic()">
+                ${panicSent ? "🚨 SOS Sent!" : "Send SOS + Share Location"}
+              </button>
+            </div>
+
+            <div class="card" style="background:#eff6ff;">
+              <h3>Family Tracking</h3>
+              <button class="btn blue" onclick="tracking=!tracking; render()">
+                ${tracking ? "✅ Tracking Enabled" : "Enable Live Tracking"}
+              </button>
+            </div>
+          </div>
+          <div class="back" onclick="page='home'; render()">⬅ Back to Home</div>
+        </section>
+      `;
+    }
+
+    function triggerPanic() {
+      panicSent = true;
+      render();
+      setTimeout(() => {
+        panicSent = false;
+        render();
+      }, 3000);
+    }
+
+    function authorityDashboard() {
+      app.innerHTML = `
+        <section style="background:#f3f4f6;">
+          <h2 style="text-align:center; color:#b91c1c;">Authority Dashboard</h2>
+          <div style="display:grid; gap:20px; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); max-width:1000px; margin:auto;">
+            
+            <div class="card">
+              <h3>Tourist Clusters</h3>
+              <p>Heatmap visualization placeholder</p>
+            </div>
+
+            <div class="card">
+              <h3>Active Alerts</h3>
+              <ul>
+                <li>🚨 SOS from Tourist #123</li>
+                <li>⚠ Deviation from route detected</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h3>Digital ID Records</h3>
+              <p>Access secure blockchain-based IDs</p>
+            </div>
+          </div>
+          <div class="back" onclick="page='home'; render()">⬅ Back to Home</div>
+        </section>
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
